@@ -1,53 +1,72 @@
 # Quantelis
+
 ![CI](https://github.com/Vanderhell/quantelis/actions/workflows/ci.yml/badge.svg) ![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg) ![Language](https://img.shields.io/badge/language-C99-informational.svg)
 
 ![Quantelis banner](docs/banner.svg)
 
-Fixed-point scaling, interpolation, angle conversion, smoothing and bounded numerical transforms.
+Quantelis provides deterministic fixed-point and bounded integer operations for embedded control, motion, sensors and signal processing. Its 29 public C APIs cover interpolation, unit conversion, norms, prediction, smoothing, ratios and range operations.
 
-## Why it exists
+## Engineering properties
 
-MCU firmware needs predictable numeric calculations where floating-point is unavailable or undesirable.
-
-## What is included
-
-- Portable C99-oriented implementation.
-- Deterministic integer or fixed-point behavior documented at function level.
-- No mandatory heap, threads or operating-system services.
-- Separate translation units for selective linking.
+- C99 static library with explicit public headers and source units.
+- No mandatory heap allocation, operating-system service or third-party library.
+- Caller-owned state and outputs; failure behavior is documented per API.
+- Selective source integration is supported for small firmware builds.
 
 ## Quick start
 
-```sh
-cmake -S . -B build -DQUANTELIS_BUILD_TESTS=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+```c
+#include <quantelis/fixed_point/q64_clamp.h>
+
+int main(void)
+{
+    int64_t bounded = 0;
+    if (!quantelis_q64_clamp(123, 0, 100, &bounded)) {
+        return 1;
+    }
+    return bounded == 100 ? 0 : 1;
+}
 ```
 
-For a minimal integration, include only the required public header and compile the matching source unit.
+Build the static library and the optional validation suite:
+
+```sh
+cmake -S . -B build -DQUANTELIS_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure -C Release
+```
+
+Build the working C example with `-DQUANTELIS_BUILD_EXAMPLES=ON`; examples are disabled by default.
+
+Tests are disabled by default when Quantelis is consumed as a dependency.
+
+## Integration
+
+With an installed package:
+
+```cmake
+find_package(Quantelis CONFIG REQUIRED)
+target_link_libraries(your_target PRIVATE Quantelis::Quantelis)
+```
+
+Alternatively, use `add_subdirectory()` and link `Quantelis::Quantelis`. For direct C99 integration, include a header from `include/quantelis/fixed_point/` and compile its matching `src/quantelis_*.c` unit. `quantelis_q64_lerp` uses the private `src/time_ratio_internal.h` support unit; include `src/quantelis_time_ratio_internal.c` for that direct-source selection.
 
 ## Documentation
 
 | Need | Read |
 |---|---|
-| Choose a primitive | [Family guide](docs/FAMILY_GUIDE.md) |
-| Check every function and contract | [API reference](docs/API_REFERENCE.md) |
-| Reproduce tests and see validation limits | [Testing report](docs/TESTING.md) |
-| Review design and dependencies | [Architecture](docs/ARCHITECTURE.md) |
-| See measured or pending performance data | [Performance](docs/PERFORMANCE.md) |
-
-## At a glance
-
-The include tree contains 30 callable declarations: 29 product operations and the shared time-ratio helper. Each has an implementation unit. Tests are in tests/. State, buffers and output ownership are explicit in each header contract.
-
-The CMake test option is QUANTELIS_BUILD_TESTS. The library has no mandatory third-party dependency. Platform-specific link requirements are documented in CMake and the affected API header.
+| Choose a functional family | [Family guide](docs/FAMILY_GUIDE.md) |
+| Read every operation contract | [API reference](docs/API_REFERENCE.md) |
+| Reproduce tests and inspect validation scope | [Testing](docs/TESTING.md) |
+| Understand module boundaries | [Architecture](docs/ARCHITECTURE.md) |
+| Review performance and footprint evidence | [Performance](docs/PERFORMANCE.md) |
 
 ## Validation status
 
-Executed checks: GCC 21/21, Clang 21/21, GCC ASan+UBSan 21/21, and MSVC Debug/Release 21/21 each. The trilinear test now uses an exact integer oracle on MSVC. An ESP32-S3 runtime smoke test passed all 30 callable declarations at 240 MHz. See [Testing](docs/TESTING.md) and [Performance](docs/PERFORMANCE.md).
+Current namespace-migrated revision: GCC 16.1.0 MinGW Debug and Release each pass 51/51 CTest entries, including 21 behavioral programs, 29 independent C header builds and a C++ include/link smoke test. Direct test source calls cover 29/29 public APIs. This is host evidence, not a proof of exhaustive correctness. Remote CI and sanitizers for this revision are pending.
 
-Detailed overflow, rounding, invalid-input, memory-ownership and state rules are defined by the public headers and API reference. Do not infer them from the product name alone.
+Historical reports record an ESP32-S3 validation and selected-operation benchmarks for an earlier pre-namespace revision. They are not current-revision hardware validation. See [Testing](docs/TESTING.md) and [Performance](docs/PERFORMANCE.md) for dates, conditions and limits.
 
 ## License
 
-Apache License 2.0, copyright Vanderhell. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache License 2.0, copyright Vanderhell. See [LICENSE](LICENSE) and [NOTICE](NOTICE). See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md) for repository policies.

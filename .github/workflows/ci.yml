@@ -3,29 +3,45 @@ on:
   push:
   pull_request:
 jobs:
-  gcc-clang:
+  host:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        compiler: [gcc, clang]
-        build_type: [Debug, Release]
+        include:
+          - c_compiler: gcc
+            cxx_compiler: g++
+            build_type: Debug
+          - c_compiler: gcc
+            cxx_compiler: g++
+            build_type: Release
+          - c_compiler: clang
+            cxx_compiler: clang++
+            build_type: Debug
+          - c_compiler: clang
+            cxx_compiler: clang++
+            build_type: Release
+    env:
+      CC: ${{ matrix.c_compiler }}
+      CXX: ${{ matrix.cxx_compiler }}
     steps:
       - uses: actions/checkout@v4
-      - name: Configure
-        env:
-          CC: ${{ matrix.compiler }}
+      - name: Configure strict C99
         run: cmake -S . -B build -DQUANTELIS_BUILD_TESTS=ON -DQUANTELIS_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure -C ${{ matrix.build_type }}
-  gcc-sanitizers:
+  sanitizers:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: [address, undefined]
     steps:
       - uses: actions/checkout@v4
-      - name: Configure ASan and UBSan
-        run: cmake -S . -B build-sanitize -DQUANTELIS_BUILD_TESTS=ON -DQUANTELIS_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-      - run: cmake --build build-sanitize --parallel
-      - run: ctest --test-dir build-sanitize --output-on-failure
+      - name: Configure GCC with ${{ matrix.sanitizer }} sanitizer
+        run: cmake -S . -B build -DQUANTELIS_BUILD_TESTS=ON -DQUANTELIS_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=${{ matrix.sanitizer }}"
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
   msvc:
     runs-on: windows-latest
     strategy:
@@ -34,6 +50,7 @@ jobs:
         build_type: [Debug, Release]
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -DQUANTELIS_BUILD_TESTS=ON -DQUANTELIS_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+      - name: Configure strict C99
+        run: cmake -S . -B build -DQUANTELIS_BUILD_TESTS=ON -DQUANTELIS_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
       - run: cmake --build build --config ${{ matrix.build_type }} --parallel
       - run: ctest --test-dir build --output-on-failure -C ${{ matrix.build_type }}
