@@ -36,3 +36,5 @@ The CI workflow covers GCC and Clang Debug/Release, GCC sanitizers, and MSVC Deb
 
 
 The ClangCL/MSVC-compatible test path skips the `__int128` differential branch because that ABI cannot link GCC libgcc division helpers (`__udivti3`/`__umodti3`). The existing portable, overflow-safe reference path remains active there; GCC uses exact widened arithmetic where available. This is a test portability correction only.
+
+A new `range_expand_differential` target checks boundary combinations and 100,000 fixed-seed full-range inputs against a widened `int64_t` contract oracle. It checks exact expanded endpoints, invalid bounds, overflow rejection, NULL/aliased output pointers, and unchanged outputs on failure. The targeted strict GCC Release CTest passed 1/1 on this test source; this result is separate from the previously recorded full-suite counts.

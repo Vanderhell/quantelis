@@ -79,7 +79,7 @@ if(QUANTELIS_BUILD_TESTS)
         bilinear_interp_q decay_factor_from_tau_q deg_to_rad_q one_pole_smoother_q
         packet_loss_rate_q q64_clamp q64_lerp q_div_round_even q_mul_add_sat
         q_mul_round_even q_to_i32_round rad_to_deg_q radps_to_rpm_q range_expand_i32
-        remaining_api roll_pitch_from_accel_q rpm_to_radps_q strain_ratio_q
+        range_expand_differential remaining_api roll_pitch_from_accel_q rpm_to_radps_q strain_ratio_q
         table_inverse_index_q trilinear_interp_q voltage_divider_q)
     foreach(test_name IN LISTS QUANTELIS_TESTS)
         add_executable(quantelis_test_${test_name} tests/test_${test_name}.c)
@@ -139,3 +139,4 @@ write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/QuantelisConfigVers
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/QuantelisConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/QuantelisConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Quantelis)
+
