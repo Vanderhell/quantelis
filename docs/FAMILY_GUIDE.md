@@ -1,4 +1,4 @@
-﻿# Quantelis family guide
+# Quantelis family guide
 
 ## What this family solves
 
@@ -76,3 +76,4 @@ The product is split into independent translation units. A six-operation ESP32-S
 ## Validation boundary
 
 The API reference links each public entry to its implementation and available validation source. Hardware status is reported only when reproducible target evidence exists.
+| `include/quantelis/fixed_point/cpx_q.h` and `cpx_rotate_q.h` | `quantelis_cpx_rotate_q` | Rotate same-scale signed complex components counter-clockwise by unsigned Q0.32 turns using a 30-step integer CORDIC; nearest-even component rounding; false on NULL or unrepresentable output, with output preserved. Exact input/output aliasing is supported. | `tests/test_cpx_rotate_q.c` |

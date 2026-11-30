@@ -1,6 +1,6 @@
 # Quantelis API reference
 
-This reference documents all 29 public Quantelis operations. The implementation and tests define observed behavior; each entry states the verified contract and direct test source.
+This reference documents all 30 public Quantelis operations. The implementation and tests define observed behavior; each entry states the verified contract and direct test source.
 
 ## Reading the entries
 Each entry states the public symbol, implementation unit, contract, edge/failure behavior and a call extracted from the validating test source. The examples are evidence-oriented; adapt buffer ownership and numeric units to the application.
@@ -381,3 +381,21 @@ Each entry states the public symbol, implementation unit, contract, edge/failure
 
 
 **Integration notes:** use the exact fixed-width types and units shown in the declaration; check the boolean/status return before consuming an output pointer; do not assume overlap, rounding or overflow behavior beyond the contract above.
+
+## `quantelis_cpx_q` representation
+
+**Header:** `include/quantelis/fixed_point/cpx_q.h`
+
+**Type:** `quantelis_cpx_q` contains signed `int32_t real` and `int32_t imag` components. Both components use the same caller-defined fixed-point scale; the type does not prescribe a fractional-bit count.
+
+## `quantelis_cpx_rotate_q`
+
+**Header:** `include/quantelis/fixed_point/cpx_rotate_q.h`
+
+**Declaration:** `bool quantelis_cpx_rotate_q(const quantelis_cpx_q *input, uint32_t angle_turns_q0_32, quantelis_cpx_q *output);`
+
+**Purpose and contract:** Rotate the same-scale signed complex value counter-clockwise by `angle_turns_q0_32 * 2*pi / 2^32`. The implementation uses a fixed 30-step integer CORDIC. Each output component is rounded to nearest, ties-to-even. The function returns false for NULL pointers or if either rounded component is outside `int32_t`; failure leaves `output` unchanged. Exact input/output aliasing is supported because inputs and results are staged before the output write.
+
+**Direct validation:** [`test_cpx_rotate_q.c`](../tests/test_cpx_rotate_q.c) tests extrema, cardinal/diagonal angles, Q0.32 wrap, overflow rejection, NULL pointers and exact aliasing. It compares 100,441 deterministic vectors against independent `long double` trigonometric references. The maximum observed component error was 37 raw codes; the test threshold is 64 codes. This is empirical evidence, not a proven global error bound.
+
+**Integration:** Include `cpx_q.h` and `cpx_rotate_q.h`; compile `src/quantelis_cpx_rotate_q.c` or link `Quantelis::Quantelis`.

@@ -4,7 +4,7 @@
 
 ![Quantelis banner](docs/banner.svg)
 
-Quantelis provides deterministic fixed-point and bounded integer operations for embedded control, motion, sensors and signal processing. Its 29 public C APIs cover interpolation, unit conversion, norms, prediction, smoothing, ratios and range operations.
+Quantelis provides deterministic fixed-point and bounded integer operations for embedded control, motion, sensors and signal processing. Its 30 public C APIs cover interpolation, unit conversion, complex rotation, norms, prediction, smoothing, ratios and range operations.
 
 ## Engineering properties
 
@@ -63,7 +63,7 @@ Alternatively, use `add_subdirectory()` and link `Quantelis::Quantelis`. For dir
 
 ## Validation status
 
-Current namespace-migrated revision: GCC 16.1.0 MinGW Debug and Release each pass 51/51 CTest entries, including 21 behavioral programs, 29 independent C header builds and a C++ include/link smoke test. Direct test source calls cover 29/29 public APIs. This is host evidence, not a proof of exhaustive correctness. Remote CI and sanitizers for this revision are pending.
+Current source contains 30 public APIs, each called by enabled behavioral tests. GCC 16.1.0 MinGW strict C99 Debug and Release each pass 55/55 CTest entries, including 23 behavioral programs, 31 isolated public C headers and a C++ include/link smoke test. ClangCL 19.1.5 and MSVC 19.42 Debug/Release also pass 55/55 locally. ASan/UBSan, remote CI and current-revision hardware validation remain pending for the newly added complex rotation API. Passing tests are evidence, not a proof of exhaustive correctness.
 
 Historical reports record an ESP32-S3 validation and selected-operation benchmarks for an earlier pre-namespace revision. They are not current-revision hardware validation. See [Testing](docs/TESTING.md) and [Performance](docs/PERFORMANCE.md) for dates, conditions and limits.
 

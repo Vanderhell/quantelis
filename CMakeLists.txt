@@ -26,6 +26,7 @@ add_library(quantelis STATIC
     src/quantelis_bearing2_q.c
     src/quantelis_bilinear_interp_q.c
     src/quantelis_constant_velocity_predict_q.c
+    src/quantelis_cpx_rotate_q.c
     src/quantelis_decay_factor_from_halflife_q.c
     src/quantelis_decay_factor_from_tau_q.c
     src/quantelis_deg_to_rad_q.c
@@ -76,7 +77,7 @@ if(QUANTELIS_BUILD_TESTS)
     enable_testing()
     enable_language(CXX)
     set(QUANTELIS_TESTS
-        bilinear_interp_q decay_factor_from_tau_q deg_to_rad_q one_pole_smoother_q
+        bilinear_interp_q cpx_rotate_q decay_factor_from_tau_q deg_to_rad_q one_pole_smoother_q
         packet_loss_rate_q q64_clamp q64_lerp q_div_round_even q_mul_add_sat
         q_mul_round_even q_to_i32_round rad_to_deg_q radps_to_rpm_q range_expand_i32
         range_expand_differential remaining_api roll_pitch_from_accel_q rpm_to_radps_q strain_ratio_q
@@ -84,7 +85,7 @@ if(QUANTELIS_BUILD_TESTS)
     foreach(test_name IN LISTS QUANTELIS_TESTS)
         add_executable(quantelis_test_${test_name} tests/test_${test_name}.c)
         target_link_libraries(quantelis_test_${test_name} PRIVATE Quantelis::Quantelis)
-        if(test_name STREQUAL "remaining_api" AND UNIX)
+        if((test_name STREQUAL "remaining_api" OR test_name STREQUAL "cpx_rotate_q") AND UNIX)
             target_link_libraries(quantelis_test_${test_name} PRIVATE m)
         endif()
         target_include_directories(quantelis_test_${test_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -94,7 +95,7 @@ if(QUANTELIS_BUILD_TESTS)
         add_test(NAME quantelis.${test_name} COMMAND quantelis_test_${test_name})
     endforeach()
     set(QUANTELIS_PUBLIC_HEADERS
-        bearing2_q.h bilinear_interp_q.h constant_velocity_predict_q.h decay_factor_from_halflife_q.h
+        bearing2_q.h bilinear_interp_q.h constant_velocity_predict_q.h cpx_q.h cpx_rotate_q.h decay_factor_from_halflife_q.h
         decay_factor_from_tau_q.h deg_to_rad_q.h direction_quantize16_q.h direction_quantize8_q.h
         one_pole_smoother_q.h packet_loss_rate_q.h q64_clamp.h q64_lerp.h q_div_round_even.h
         q_hypot2.h q_hypot3.h q_mul_add_sat.h q_mul_round_even.h q_to_i32_round.h rad_to_deg_q.h
@@ -139,4 +140,3 @@ write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/QuantelisConfigVers
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/QuantelisConfig.cmake
               ${CMAKE_CURRENT_BINARY_DIR}/QuantelisConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Quantelis)
-
