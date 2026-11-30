@@ -48,6 +48,30 @@ static uint32_t round_even_u32_reference(uint32_t n, uint32_t d)
     return q;
 }
 
+/* Restoring square-root oracle for q_hypot2, independent of binary search. */
+static uint64_t reference_hypot2_i32(int32_t x, int32_t y)
+{
+    uint64_t ax = x < 0 ? (uint64_t)(-(int64_t)x) : (uint64_t)x;
+    uint64_t ay = y < 0 ? (uint64_t)(-(int64_t)y) : (uint64_t)y;
+    uint64_t remainder = ax * ax + ay * ay;
+    uint64_t root = 0u;
+    uint64_t bit = UINT64_C(1) << 62u;
+
+    while (bit > remainder) bit >>= 2u;
+    while (bit != 0u) {
+        if (remainder >= root + bit) {
+            remainder -= root + bit;
+            root = (root >> 1u) + bit;
+        } else {
+            root >>= 1u;
+        }
+        bit >>= 2u;
+    }
+    /* N - floor(sqrt(N))^2 > floor(sqrt(N)) is exactly the round-up test. */
+    if (remainder > root) ++root;
+    return root;
+}
+
 int main(void)
 {
     static const int32_t edge[] = {INT32_MIN, INT32_MIN + 1, -1, 0, 1, INT32_MAX - 1, INT32_MAX};
@@ -79,9 +103,20 @@ int main(void)
 
     out32 = 77; CHECK(!quantelis_q_hypot2(0, 0, NULL));
     CHECK(!quantelis_q_hypot3(0, 0, 0, NULL));
+    for (i = 0u; i < sizeof edge / sizeof edge[0]; ++i) {
+        uint32_t j;
+        for (j = 0u; j < sizeof edge / sizeof edge[0]; ++j) {
+            uint64_t expected = reference_hypot2_i32(edge[i], edge[j]);
+            out32 = 77;
+            if (expected <= INT32_MAX)
+                CHECK(quantelis_q_hypot2(edge[i], edge[j], &out32) && out32 == (int32_t)expected);
+            else
+                CHECK(!quantelis_q_hypot2(edge[i], edge[j], &out32) && out32 == 77);
+        }
+    }
     for (i = 0u; i < 100000u; ++i) {
         int32_t x = signed_from_bits(next_u32()), y = signed_from_bits(next_u32()), z = signed_from_bits(next_u32());
-        double e2 = floor(sqrt((double)x*x + (double)y*y) + 0.5);
+        uint64_t e2 = reference_hypot2_i32(x, y);
         double e3 = floor(sqrt((double)x*x + (double)y*y + (double)z*z) + 0.5);
         if (e2 <= INT32_MAX) CHECK(quantelis_q_hypot2(x, y, &out32) && out32 == (int32_t)e2);
         else { out32=77; CHECK(!quantelis_q_hypot2(x, y, &out32) && out32 == 77); }
