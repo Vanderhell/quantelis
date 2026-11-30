@@ -72,6 +72,30 @@ static uint64_t reference_hypot2_i32(int32_t x, int32_t y)
     return root;
 }
 
+/* Restoring square-root oracle for q_hypot3, independent of binary search. */
+static uint64_t reference_hypot3_i32(int32_t x, int32_t y, int32_t z)
+{
+    uint64_t ax = x < 0 ? (uint64_t)(-(int64_t)x) : (uint64_t)x;
+    uint64_t ay = y < 0 ? (uint64_t)(-(int64_t)y) : (uint64_t)y;
+    uint64_t az = z < 0 ? (uint64_t)(-(int64_t)z) : (uint64_t)z;
+    uint64_t remainder = ax * ax + ay * ay + az * az;
+    uint64_t root = 0u;
+    uint64_t bit = UINT64_C(1) << 62u;
+
+    while (bit > remainder) bit >>= 2u;
+    while (bit != 0u) {
+        if (remainder >= root + bit) {
+            remainder -= root + bit;
+            root = (root >> 1u) + bit;
+        } else {
+            root >>= 1u;
+        }
+        bit >>= 2u;
+    }
+    if (remainder > root) ++root;
+    return root;
+}
+
 int main(void)
 {
     static const int32_t edge[] = {INT32_MIN, INT32_MIN + 1, -1, 0, 1, INT32_MAX - 1, INT32_MAX};
@@ -114,10 +138,23 @@ int main(void)
                 CHECK(!quantelis_q_hypot2(edge[i], edge[j], &out32) && out32 == 77);
         }
     }
+    for (i = 0u; i < sizeof edge / sizeof edge[0]; ++i) {
+        uint32_t j, k;
+        for (j = 0u; j < sizeof edge / sizeof edge[0]; ++j) {
+            for (k = 0u; k < sizeof edge / sizeof edge[0]; ++k) {
+                uint64_t expected = reference_hypot3_i32(edge[i], edge[j], edge[k]);
+                out32 = 77;
+                if (expected <= INT32_MAX)
+                    CHECK(quantelis_q_hypot3(edge[i], edge[j], edge[k], &out32) && out32 == (int32_t)expected);
+                else
+                    CHECK(!quantelis_q_hypot3(edge[i], edge[j], edge[k], &out32) && out32 == 77);
+            }
+        }
+    }
     for (i = 0u; i < 100000u; ++i) {
         int32_t x = signed_from_bits(next_u32()), y = signed_from_bits(next_u32()), z = signed_from_bits(next_u32());
         uint64_t e2 = reference_hypot2_i32(x, y);
-        double e3 = floor(sqrt((double)x*x + (double)y*y + (double)z*z) + 0.5);
+        uint64_t e3 = reference_hypot3_i32(x, y, z);
         if (e2 <= INT32_MAX) CHECK(quantelis_q_hypot2(x, y, &out32) && out32 == (int32_t)e2);
         else { out32=77; CHECK(!quantelis_q_hypot2(x, y, &out32) && out32 == 77); }
         if (e3 <= INT32_MAX) CHECK(quantelis_q_hypot3(x, y, z, &out32) && out32 == (int32_t)e3);

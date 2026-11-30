@@ -169,7 +169,7 @@ Each entry states the public symbol, implementation unit, contract, edge/failure
 
 **Purpose and contract:** Nearest-even Euclidean norm of three same-scale signed Q raw values. False on null output or int32 overflow; failure preserves *out.
 
-**Direct validation:** [`test_remaining_api.c`](../tests/test_remaining_api.c)
+**Direct validation:** [`test_remaining_api.c`](../tests/test_remaining_api.c) checks all triples from the signed boundary set and 100,000 deterministic full-width input triples against an independent restoring-square-root oracle; failure paths preserve the output.
 
 
 **Integration notes:** use the exact fixed-width types and units shown in the declaration; check the boolean/status return before consuming an output pointer; do not assume overlap, rounding or overflow behavior beyond the contract above.
