@@ -10,8 +10,9 @@ The library exposes 30 public callable APIs, all called by enabled behavioral te
 | GCC 16.1.0 MinGW UCRT Release, strict warnings | PASS 55/55 | Same CTest suite; checks remain active in Release |
 | ClangCL 19.1.5 Debug/Release | PASS 55/55 each | Visual Studio 2022 x64; strict warnings |
 | MSVC 19.42.34444 Debug/Release | PASS 55/55 each | Visual Studio 2022 x64; strict warnings |
-| AddressSanitizer | NOT RUN | Prior revision passed 52/52 in GitHub Actions; current source pending |
-| UndefinedBehaviorSanitizer | NOT RUN | Prior revision passed 52/52 in GitHub Actions; current source pending |
+| AddressSanitizer | PASS 55/55 | GitHub Actions run 46438549171, final source commit 6a9d4c8 |
+| UndefinedBehaviorSanitizer | PASS 55/55 | GitHub Actions run 46438549171, final source commit 6a9d4c8 |
+| GitHub Actions | PASS 8/8 jobs | Final source commit 6a9d4c8; GCC/Clang Debug/Release, MSVC Debug/Release, ASan, UBSan |
 | ESP32-S3 | NOT VERIFIED | Historical evidence below is for an earlier revision |
 
 Every public header compiles as an isolated C99 translation unit. The aggregate C++ smoke test includes every public header and calls a linked operation. Existing test files that use assertions define an always-active test assertion macro; Release validation does not depend on the standard `assert` behavior under `NDEBUG`.
@@ -28,7 +29,7 @@ The range expansion differential test added on the prior revision checks boundar
 
 ## Complex rotation validation
 
-The direct test tests/test_cpx_rotate_q.c covers 100,441 deterministic cases: int32 extrema, cardinal, diagonal and wrap angles, output overflow, NULL pointers, exact aliasing, and an independent long double sin/cos oracle. GCC 16.1 strict C99 measured maximum component error 37 raw codes on this corpus; the test's accepted maximum is 64 codes. This is an observed corpus result, not a global error bound. The focused CTest and isolated public-header tests passed 3/3. Full GCC 16.1 strict C99 Debug and Release each passed 55/55. ClangCL 19.1.5 and MSVC 19.42 Debug/Release each passed the full 55-entry suite. GCC ASan/UBSan and remote CI have not yet been run for this source revision. ESP32-S3 is NOT VERIFIED.
+The direct test tests/test_cpx_rotate_q.c covers 100,441 deterministic cases: int32 extrema, cardinal, diagonal and wrap angles, output overflow, NULL pointers, exact aliasing, and an independent long double sin/cos oracle. GCC 16.1 strict C99 measured maximum component error 37 raw codes on this corpus; the test's accepted maximum is 64 codes. This is an observed corpus result, not a global error bound. The focused CTest and isolated public-header tests passed 3/3. Full GCC 16.1 strict C99 Debug and Release each passed 55/55. ClangCL 19.1.5 and MSVC 19.42 Debug/Release each passed the full 55-entry suite. GCC ASan and UBSan both passed 55/55 on GitHub Actions run 46438549171; all eight workflow jobs passed. ESP32-S3 is NOT VERIFIED.
 
 ## Reproduce
 
@@ -38,4 +39,4 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure -C Release
 ```
 
-The CI workflow is configured for GCC and Clang Debug/Release, GCC sanitizers, and MSVC Debug/Release. The current source revision has not yet completed that matrix. __int128 is confined to optional reference tests when available; production implementation remains C99. The portable overflow-safe reference path remains enabled on toolchains without __int128.
+The CI workflow is configured for GCC and Clang Debug/Release, GCC sanitizers, and MSVC Debug/Release. The source commit 6a9d4c8 completed that matrix successfully in run 46438549171 (8/8 jobs). __int128 is confined to optional reference tests when available; production implementation remains C99. The portable overflow-safe reference path remains enabled on toolchains without __int128.
