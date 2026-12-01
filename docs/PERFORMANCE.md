@@ -2,7 +2,7 @@
 
 ## Historical ESP32-S3 measurements
 
-The measurements below were taken on an ESP32-S3 revision v0.2 at 240 MHz using Arduino-ESP32 3.3.10, `-Os` and USB CDC. They describe the earlier source revision before product namespace migration and have not been repeated on the current namespaced revision. Each benchmark wrapper ran 20,000 calls in five repeats; the listed median includes the wrapper and loop overhead. It is a representative-input sample, not isolated function cost or WCET.
+The measurements below were taken on an ESP32-S3 revision v0.2 at 240 MHz using Arduino-ESP32 3.3.10, `-Os` and USB CDC. They describe an earlier source revision and have not been repeated on the current source. Each benchmark wrapper ran 20,000 calls in five repeats; the listed median includes the wrapper and loop overhead. It is a representative-input sample, not isolated function cost or WCET.
 
 | Operation | Historical median cycles/call | Approx. time at 240 MHz |
 |---|---:|---:|

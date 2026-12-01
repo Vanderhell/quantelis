@@ -1,8 +1,8 @@
 # Testing and validation
 
-The library exposes 30 public callable APIs, all called by enabled behavioral tests. Earlier inventory counted the private `time_ratio_mul_divmod_u64` helper among the callable declarations; it is under `src/` and is not part of the installed API. The added cpx rotation API brings the public count to 30. The helper evidence is preserved under `tests/oracle/legacy_*`.
+The library exposes 30 public callable APIs, all called by enabled behavioral tests. The private `time_ratio_mul_divmod_u64` helper is implemented under `src/` and is not part of the installed API.
 
-## Current source revision after complex rotation ownership migration
+## Current source validation
 
 | Toolchain/configuration | Result | Evidence |
 |---|---|---|
@@ -19,13 +19,13 @@ Every public header compiles as an isolated C99 translation unit. The aggregate 
 
 ## Preserved historical host evidence
 
-Before the product namespace migration, the repository recorded GCC 13.3, Clang 18.1.3 and MSVC Debug/Release runs with 21/21 behavior programs, plus GCC ASan/UBSan 21/21. Those results do not substitute for rerunning those configurations against the current namespaced tree.
+An earlier source revision was tested with GCC 13.3, Clang 18.1.3 and MSVC Debug/Release (21/21 behavior programs), plus GCC ASan/UBSan (21/21). Those results are historical and do not replace the results above.
 
 ## Differential and property tests
 
 The seeded audit corpus uses independent atan2, hypot, exp and exact integer-rational references. It covers 100,000 cases each for bearing, direction quantization, 2D/3D norms, half-life decay, constant-velocity prediction, time-to-target and rounded ratios, plus applicable private-helper reference checks. The 2D and 3D norms are checked against independent restoring-square-root oracles, including all pairs/triples from a signed-boundary set and 100,000 seeded full-width inputs. The measured maximum bearing difference was 6 Q0.32 phase codes in the recorded corpus; tests allow 32 codes. This is an empirical observation, not a global error bound. Existing interpolation and checked arithmetic tests include deterministic boundaries, invalid inputs and output-preservation checks where specified.
 
-The range expansion differential test added on the prior revision checks boundary combinations and 100,000 fixed-seed full-range inputs against a widened int64_t contract oracle. It checks exact endpoints, invalid bounds, overflow rejection, NULL/aliased outputs and unchanged outputs on failure. That revision's targeted strict GCC Release CTest passed 1/1. Its remote Actions run passed all eight jobs: GCC/Clang Debug/Release, MSVC Debug/Release, ASan and UBSan (run 46432934928); a docs-only follow-up also passed (run 46433712445). These results predate complex rotation.
+The range expansion differential test checks boundary combinations and 100,000 fixed-seed full-range inputs against a widened int64_t contract oracle. It checks exact endpoints, invalid bounds, overflow rejection, NULL/aliased outputs and unchanged outputs on failure. A targeted strict GCC Release run passed 1/1. These results predate complex rotation.
 
 ## Complex rotation validation
 
