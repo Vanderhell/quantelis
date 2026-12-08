@@ -22,3 +22,10 @@ On 2026-12-08, GCC 16.1.0, Clang 22.1.8 using the Windows GNU target, and MSVC 1
 
 - Direct API call scan: 30/30 public callable functions are called from test source compiled into a CTest-registered executable. This records direct call coverage; it is not branch or exhaustive correctness coverage.
 - Sanitizers: MSYS2 Clang 22.1.7, Debug, `-fsanitize=address,undefined` ? configure, build and all registered CTest tests passed.
+
+## ESP32-S3 validation (2026-12-08)
+
+- Result: `QUANTELIS_HW_ALL_PASS`, 23/23 enabled test programs passed on ESP32-S3 rev v0.2 at 240 MHz.
+- Build: ESP-IDF 5.5.1, Xtensa GCC 14.2.0, `-O3`; test assertions enabled with `-UNDEBUG`.
+- The test firmware ran the existing product test programs; this result is not a separate count of public APIs.
+- Full firmware image: 220,512 bytes. Per-library flash contribution, static RAM contribution, stack use, and per-API cycles were not measured.
