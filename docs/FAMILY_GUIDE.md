@@ -71,7 +71,6 @@ flowchart LR
 
 ## Complexity and footprint
 
-The product is split into independent translation units. A six-operation ESP32-S3 benchmark is recorded in [PERFORMANCE.md](PERFORMANCE.md). These values are sample costs, not WCET or full-library footprint claims.
 
 ## Validation boundary
 
