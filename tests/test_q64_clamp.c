@@ -1,5 +1,6 @@
 ﻿#include <stdint.h>
 #include <limits.h>
+#include <stddef.h>
 #include <quantelis/fixed_point/q64_clamp.h>
 #define CHECK(x) do { if (!(x)) return __LINE__; } while (0)
 static uint64_t rng = UINT64_C(0x4247C1A0D35E9B71);
@@ -38,3 +39,4 @@ int main(void){int64_t out=99;
   }
  }
  return 0;}
+
