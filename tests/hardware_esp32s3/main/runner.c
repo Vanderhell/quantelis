@@ -1,3 +1,4 @@
+﻿void hw_trace_dump(void);
 #include <stdio.h>
 #include <stddef.h>
 typedef int (*hw_test_fn)(void);
@@ -83,4 +84,5 @@ void app_main(void) {
   }
   if (passed==total) printf("QUANTELIS_HW_ALL_PASS|passed=%u/%u|first_failed=0\n",passed,total);
   else printf("_HW_FAIL|passed=%u/%u\n",passed,total);
+  hw_trace_dump();
 }
